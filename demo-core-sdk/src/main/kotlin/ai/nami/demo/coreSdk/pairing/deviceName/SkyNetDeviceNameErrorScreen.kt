@@ -98,7 +98,7 @@ private fun SkyNetDeviceNameErrorScreen(
     isLoading: Boolean
 ) {
     val isAllowTryAgain by remember(pairingErrorCode) {
-        derivedStateOf { (pairingErrorCode == PairingErrorCode.ThreadNetworkNotFound) }
+        derivedStateOf { (pairingErrorCode == PairingErrorCode.TooFarYourPlace) }
     }
 
 
@@ -134,7 +134,7 @@ private fun PairingErrorCode.toErrorMessage(
 ): List<String> {
     val defaultErrorMessage = "Pairing device error"
     return when (this) {
-        PairingErrorCode.ThreadNetworkNotFound, PairingErrorCode.NoThreadNetworkAvailable, PairingErrorCode.NoThreadBorderRouterForAccessory -> {
+        PairingErrorCode.TooFarYourPlace, PairingErrorCode.NoThreadNetworkAvailable, PairingErrorCode.NoBorderRouterForContactSensor -> {
             if (isContactSensor) {
                 listOf(
                     "Move one of your mesh sensors in $zoneName closer to the contact sensor.",
@@ -167,7 +167,7 @@ private fun PairingErrorCode.toErrorMessage(
 private fun PairingErrorCode.toErrorHeader(): String {
     val defaultErrorHeader = "Unexpected pairing state."
     return when (this) {
-        PairingErrorCode.ThreadNetworkNotFound, PairingErrorCode.NoThreadNetworkAvailable, PairingErrorCode.NoThreadBorderRouterForAccessory -> {
+        PairingErrorCode.TooFarYourPlace, PairingErrorCode.NoThreadNetworkAvailable, PairingErrorCode.NoBorderRouterForContactSensor -> {
             "No Thread network found"
         }
 

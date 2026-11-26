@@ -8,14 +8,14 @@ plugins {
 
 android {
     namespace = "ai.nami.sdk.sample"
-    compileSdk = 37
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "ai.nami.sdk.sample"
         minSdk = 26
-        targetSdk = 37
-        versionCode = System.getenv("VERSION_CODE")?.toInt() ?: 1
-        versionName = System.getenv("VERSION_NAME") ?: "1.0"
+        targetSdk = 36
+        versionCode = 1
+        versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -58,11 +58,9 @@ android {
         buildConfig = true
     }
 
-    packaging.resources.excludes += setOf(
-        "META-INF/legal/**",
-        "META-INF/LICENSE*",
-        "META-INF/NOTICE*",
-    )
+    packaging {
+        resources.excludes.add("META-INF/**/*")
+    }
 }
 
 dependencies {
@@ -70,17 +68,16 @@ dependencies {
 
 //    implementation(project(":demo-sdk-ui"))
 //    implementation(project(":demo-sdk-routing"))
-//    implementation(project(":demo-core-sdk"))
+    implementation(project(":demo-core-sdk"))
 //    implementation(project(":demo-common"))
-    implementation(project(":demo-sdk-ui-extension"))
-    implementation(project(":demo-sdk-fragment"))
-    implementation(project(":shared-sample"))
+//    implementation(project(":demo-sdk-ui-extension"))
+//    implementation(project(":demo-sdk-fragment"))
 
-    implementation(libs.androidx.core.ktx)
+    implementation(libs.android.core.ktx)
     implementation(libs.android.lifecycle.runtime)
     implementation(libs.google.android.material)
 
-    implementation(platform(libs.androidx.compose.bom))
+    implementation(platform(libs.android.compose.bom))
     implementation(libs.bundles.androidComposeLibs)
 
 

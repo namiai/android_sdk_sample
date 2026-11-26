@@ -96,8 +96,8 @@ fun SkyNetScanDeviceRoute(
     LaunchedEffect(key1 = uiState.isCheckBluetoothComplete) {
         if (uiState.isCheckBluetoothComplete) {
             val isBluetoothEnabled = uiState.isEnabledBluetooth
-            if (isBluetoothEnabled) {
-                val shouldCheckLocationService = uiState.isShouldCheckLocationService
+            if (isBluetoothEnabled == true) {
+                val shouldCheckLocationService = uiState.isShouldRequestLocationService
                 if (!shouldCheckLocationService) {
                     onAllPermissionGranted()
                 }
@@ -111,10 +111,10 @@ fun SkyNetScanDeviceRoute(
 
     if (isShouldRequestEnableBluetooth) {
         RequestEnableBluetooth {
-            if (!uiState.isShouldCheckLocationService) {
+            if (!uiState.isShouldRequestLocationService) {
                 onAllPermissionGranted()
             }
-            isShouldRequestLocationService = uiState.isShouldCheckLocationService
+            isShouldRequestLocationService = uiState.isShouldRequestLocationService
         }
     }
 

@@ -23,10 +23,22 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.Button
 import androidx.compose.material.MaterialTheme
+import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -34,6 +46,10 @@ import com.fatherofapps.jnav.JNavigation
 import kotlinx.coroutines.flow.firstOrNull
 import org.json.JSONObject
 import java.util.Base64
+
+private const val DemoChooserRoute = "demo_chooser"
+private const val WifiSensingSetupRoute = "wifi_sensing_setup"
+private const val WifiSensingRoute = "wifi_sensing"
 
 
 fun NamiSavedThreadNetworkInfo.toStringFormat(): String {
@@ -120,7 +136,35 @@ fun SkyNetHostScreen(
     }
 
 
-    NavHost(navController = navHostController, startDestination = SkyNetHomeRouteNavigation.route) {
+    NavHost(navController = navHostController, startDestination = DemoChooserRoute) {
+
+        composable(route = DemoChooserRoute) {
+            DemoChooserScreen(
+                onDemoPairing = {
+                    navHostController.navigate(SkyNetHomeRouteNavigation.route)
+                },
+                onDemoWifiSensing = {
+                    navHostController.navigate(WifiSensingSetupRoute)
+                }
+            )
+        }
+
+        composable(route = WifiSensingSetupRoute) {
+            WifiSensingSetupScreen(
+                onInitialized = {
+                    navHostController.navigate(WifiSensingRoute) {
+                        popUpTo(WifiSensingSetupRoute) {
+                            inclusive = true
+                        }
+                    }
+                },
+                onBack = { navHostController.popBackStack() }
+            )
+        }
+
+        composable(route = WifiSensingRoute) {
+            WifiSensingScreen(onBack = { navHostController.popBackStack() })
+        }
 
         composable(route = SkyNetHomeRouteNavigation.route) {
             SkyNetHomeRoute(onNext = { isPositioning ->
@@ -186,5 +230,33 @@ fun SkyNetHostScreen(
             }
         )
 
+    }
+}
+
+@Composable
+private fun DemoChooserScreen(
+    onDemoPairing: () -> Unit,
+    onDemoWifiSensing: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = onDemoPairing
+        ) {
+            Text("Demo pairing")
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+        Button(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = onDemoWifiSensing
+        ) {
+            Text("Demo Wi-Fi sensing API")
+        }
     }
 }

@@ -1,7 +1,6 @@
 package ai.nami.sdk.sample
 
-import ai.nami.demo_sdk_fragment.SdkActivity
-import ai.nami.demo_sdk_ui_extension.DemoUIExtensionActivity
+import ai.nami.demo.coreSdk.DemoCoreSDKActivity
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -42,20 +41,31 @@ class MainActivity: ComponentActivity() {
                         verticalArrangement = Arrangement.Top,
                         horizontalAlignment = Alignment.Start
                     ) {
+//                        Spacer(modifier = Modifier.height(48.dp))
+//                        Button(onClick = {
+//                            openDemoUIActivity(DemoUIMainActivity::class.java)
+//                        }) {
+//                            Text("Demo SDK-UI")
+//                        }
+//                        Spacer(modifier = Modifier.height(24.dp))
+//                        Button(onClick = {
+//                            openDemoUIActivity(DemoUIExtensionActivity::class.java)
+//                        }) {
+//                            Text("Demo SDK-UI Extension")
+//                        }
+//                        Spacer(modifier = Modifier.height(24.dp))
+//                        Button(onClick = {
+//                            openDemoUIActivity(SdkActivity::class.java)
+//                        }) {
+//                            Text("Demo SDK with Fragment")
+//                        }
 
                         Spacer(modifier = Modifier.height(24.dp))
                         Button(onClick = {
-                            openDemoUIActivity(DemoUIExtensionActivity::class.java)
+                            openDemoUIActivity(DemoCoreSDKActivity::class.java)
                         }) {
-                            Text("Demo for Jetpack Compose-based UI")
+                            Text("Demo Core-SDK")
                         }
-                        Spacer(modifier = Modifier.height(24.dp))
-                        Button(onClick = {
-                            openDemoUIActivity(SdkActivity::class.java)
-                        }) {
-                            Text("Demo for XML Layout-based UI")
-                        }
-
                     }
                 }
             }

@@ -5,6 +5,7 @@ import ai.nami.demo.coreSdk.common.SkyNetScaffold
 import ai.nami.sdk.extension.isSessionExpired
 import ai.nami.sdk.pairing.model.PairingErrorCode
 import ai.nami.sdk.pairing.model.PairingWifiInfo
+import ai.nami.sdk.pairing.viewmodels.connectwifi.scanning.ScanWifiNetworkEffect
 import ai.nami.sdk.pairing.viewmodels.connectwifi.scanning.ScanWifiNetworkViewIntent
 import ai.nami.sdk.pairing.viewmodels.connectwifi.scanning.ScanWifiNetworkViewModel
 import android.util.Log
@@ -79,12 +80,6 @@ fun SkyNetScanWifiNetworkRoute(
         Channel<ScanWifiNetworkViewIntent>(Channel.UNLIMITED)
     }
 
-    LaunchedEffect(uiState.pairingError) {
-        if (uiState.pairingError?.isSessionExpired() == true) {
-            onExitPairing(PairingErrorCode.SessionExpired)
-        }
-    }
-
     LaunchedEffect(key1 = Unit) {
         withContext(Dispatchers.Main.immediate) {
             viewIntentChannel.consumeAsFlow().onEach(viewModel::handleViewIntent).collect()
@@ -99,32 +94,41 @@ fun SkyNetScanWifiNetworkRoute(
         sendViewIntent(ScanWifiNetworkViewIntent.ScanWifiNetwork)
     }
 
-    LaunchedEffect(uiState.isCanceledPairing) {
-        if (uiState.isCanceledPairing) {
-            onBack()
-        }
-    }
+    var isShowPasswordConfirmDialog by remember { mutableStateOf(false) }
 
-    LaunchedEffect(uiState.isBluetoothDisconnected) {
-        if (uiState.isBluetoothDisconnected) {
-            onNavigateBluetoothDisconnectedScreen()
-        }
-    }
+    LaunchedEffect(uiState.effect) {
+        val effect = uiState.effect ?: return@LaunchedEffect
 
-    LaunchedEffect(key1 = uiState.isSavedSelectedWifiNetwork, key2 = uiState.isOpenWifiNetwork) {
-        if (uiState.isSavedSelectedWifiNetwork && uiState.isOpenWifiNetwork) {
-            onNavigateConnectWifiNetwork()
-        }
-    }
+        when (effect) {
+            is ScanWifiNetworkEffect.BackToPreviousScreen,
+            ScanWifiNetworkEffect.CancelPairing -> onBack()
 
-    LaunchedEffect(key1 = uiState.isEnterWifiPassword) {
-        if (uiState.isEnterWifiPassword) {
-            onNavigateEnterWifiPasswordScreen(uiState.wifiName)
-        }
-    }
+            ScanWifiNetworkEffect.NavigateToBluetoothDisconnectedScreen -> {
+                onNavigateBluetoothDisconnectedScreen()
+            }
 
-    var isShowPasswordConfirmDialog by remember(uiState.isShowConfirmUseSavedWifiPassword) {
-        mutableStateOf(uiState.isShowConfirmUseSavedWifiPassword)
+            ScanWifiNetworkEffect.NavigateToConnectWifiScreen -> {
+                onNavigateConnectWifiNetwork()
+            }
+
+            ScanWifiNetworkEffect.NavigateWifiPasswordScreen -> {
+                onNavigateEnterWifiPasswordScreen(uiState.wifiName)
+            }
+
+            is ScanWifiNetworkEffect.NavigateToErrorScreen -> {
+                if (effect.pairingError?.isSessionExpired() == true) {
+                    onExitPairing(PairingErrorCode.SessionExpired)
+                } else {
+                    onNavigateWifiNetworkErrorScreen(effect.pairingError?.code)
+                }
+            }
+
+            ScanWifiNetworkEffect.ShowUseSavedPasswordConfirmationPopup -> {
+                isShowPasswordConfirmDialog = true
+            }
+        }
+
+        sendViewIntent(ScanWifiNetworkViewIntent.ConsumeEffect)
     }
 
     val errorMessage by remember(uiState.errorMessage, uiState.pairingError) {
@@ -132,16 +136,6 @@ fun SkyNetScanWifiNetworkRoute(
             if (uiState.pairingError != null) uiState.pairingError?.errorMessage
                 ?: "Pairing error with code ${uiState.pairingError?.code}" else uiState.errorMessage
         }
-    }
-
-    val isShowError by remember(uiState) {
-        derivedStateOf { !uiState.errorMessage.isNullOrBlank() || uiState.pairingError != null }
-    }
-
-    LaunchedEffect(key1 = isShowError){
-            if(isShowError){
-                onNavigateWifiNetworkErrorScreen(uiState.pairingError?.code)
-            }
     }
 
     SkyNetScanWifiNetworkScreen(
