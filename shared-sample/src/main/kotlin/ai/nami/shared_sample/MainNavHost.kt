@@ -48,6 +48,7 @@ data class CustomEntryPoint(val relativePath: String) : NamiSdkUiExtensionsUri {
 
 val SDK_ROUTE = "nami_sdk?clientID={clientID}&typeEntryPoint={typeEntryPoint}" +
         "&shouldCreateDefaultRoomForNewZone={shouldCreateDefaultRoomForNewZone}" +
+        "&shouldCreateDefaultZone={shouldCreateDefaultZone}" +
         "&appearance={appearance}&baseUrl={baseUrl}&customRelativePath={customRelativePath}" +
         "&language={language}&countryCode={countryCode}&entityId={entityId}&placeId={placeId}"
 
@@ -81,11 +82,12 @@ fun MainNavHost(navController: NavHostController): Unit {
                 HomeViewModel(namiLocalStorage = namiLocalStorage, namiSdkApi = namiSdkApi)
             }
 
-            HomeScreen(onPresentTemplate = { clientID, typeEntryPoint, shouldCreateDefaultRoomForNewZone, appearance, baseUrl, customRelativePath, language, countryCode, entityId, placeID ->
+            HomeScreen(onPresentTemplate = { clientID, typeEntryPoint, shouldCreateDefaultRoomForNewZone, shouldCreateDefaultZone, appearance, baseUrl, customRelativePath, language, countryCode, entityId, placeID ->
                 val query = listOf(
                     "clientID" to clientID,
                     "typeEntryPoint" to typeEntryPoint.name,
                     "shouldCreateDefaultRoomForNewZone" to shouldCreateDefaultRoomForNewZone.toString(),
+                    "shouldCreateDefaultZone" to shouldCreateDefaultZone.toString(),
                     "appearance" to appearance.name,
                     "baseUrl" to baseUrl,
                     "customRelativePath" to customRelativePath,
@@ -115,6 +117,9 @@ fun MainNavHost(navController: NavHostController): Unit {
                 navArgument("shouldCreateDefaultRoomForNewZone") {
                     type = NavType.BoolType; defaultValue = false
                 },
+                navArgument("shouldCreateDefaultZone") {
+                    type = NavType.BoolType; defaultValue = false
+                },
                 navArgument("appearance") {
                     type = NavType.StringType; defaultValue = NamiAppearance.Light.name
                 },
@@ -140,6 +145,7 @@ fun MainNavHost(navController: NavHostController): Unit {
             )
             val shouldCreateDefaultRoomForNewZone =
                 args?.getBoolean("shouldCreateDefaultRoomForNewZone") ?: false
+            val shouldCreateDefaultZone = args?.getBoolean("shouldCreateDefaultZone") ?: false
             val appearance = NamiAppearance.valueOf(
                 args?.getString("appearance") ?: NamiAppearance.Light.name
             )
@@ -158,6 +164,7 @@ fun MainNavHost(navController: NavHostController): Unit {
                 clientID = clientID.ifEmpty { "client_001" },
                 language = language,
                 appearance = appearance,
+                topologyZonesSupported = !shouldCreateDefaultZone,
                 topologyRoomsSupported = !shouldCreateDefaultRoomForNewZone,
                 applyImePadding = true,
                 applyStatusBarPadding = true

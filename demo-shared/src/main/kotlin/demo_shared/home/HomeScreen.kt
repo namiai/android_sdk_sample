@@ -69,12 +69,14 @@ enum class TypeStartingEntryPoint(val title: String) {
     ;
 }
 
+/** Presents demo SDK settings and passes the chosen values to the launch callback. */
 @Composable
 fun HomeScreen(
     onPresentTemplate: (
         clientID: String,
         startingEntryPoint: TypeStartingEntryPoint,
         shouldCreateDefaultRoomForNewZone: Boolean,
+        shouldCreateDefaultZone: Boolean,
         appearance: NamiAppearance,
         baseUrl: String,
         customRelativePath: String?,
@@ -84,7 +86,7 @@ fun HomeScreen(
     ) -> Unit,
     viewModel: HomeViewModel,
     onNavigateSessionCodeScreen: () -> Unit
-) {
+): Unit {
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -178,7 +180,11 @@ fun HomeScreen(
         mutableStateOf(TypeStartingEntryPoint.StartingSetupAKit)
     }
 
-    var shouldCreateDefaultRoomForNewZone by remember {
+    var shouldCreateDefaultZone by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    var shouldCreateDefaultRoomForNewZone by rememberSaveable {
         mutableStateOf(false)
     }
 
@@ -275,6 +281,7 @@ fun HomeScreen(
                 clientID,
                 selectedEntryPoint,
                 shouldCreateDefaultRoomForNewZone,
+                shouldCreateDefaultZone,
                 appearance,
                 baseUrl,
                 customRelativePath,
@@ -613,13 +620,24 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
         Text(
+            "Create the default zone",
+            style = MaterialTheme.typography.body1.copy(color = MaterialTheme.colors.onBackground)
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Switch(checked = shouldCreateDefaultZone, onCheckedChange = {
+            shouldCreateDefaultZone = it
+        })
+
+        Spacer(modifier = Modifier.height(24.dp))
+        Text(
             "Create the default room for new zone",
             style = MaterialTheme.typography.body1.copy(color = MaterialTheme.colors.onBackground)
         )
         Spacer(modifier = Modifier.height(4.dp))
-        Switch(checked = shouldCreateDefaultRoomForNewZone, onCheckedChange = {
-            shouldCreateDefaultRoomForNewZone = it
-        })
+        Switch(
+            checked = shouldCreateDefaultRoomForNewZone,
+            onCheckedChange = { shouldCreateDefaultRoomForNewZone = it },
+        )
 
         Spacer(modifier = Modifier.height(48.dp))
         Button(modifier = Modifier.fillMaxWidth(), onClick = {

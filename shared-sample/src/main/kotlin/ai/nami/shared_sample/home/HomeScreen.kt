@@ -69,12 +69,14 @@ enum class TypeStartingEntryPoint(val title: String) {
     ;
 }
 
+/** Renders launch controls and passes the selected settings to the SDK presentation callback. */
 @Composable
 fun HomeScreen(
     onPresentTemplate: (
         clientID: String,
         startingEntryPoint: TypeStartingEntryPoint,
         shouldCreateDefaultRoomForNewZone: Boolean,
+        shouldCreateDefaultZone: Boolean,
         appearance: NamiAppearance,
         baseUrl: String,
         customRelativePath: String?,
@@ -85,7 +87,7 @@ fun HomeScreen(
     ) -> Unit,
     viewModel: HomeViewModel,
     onNavigateSessionCodeScreen: () -> Unit
-) {
+): Unit {
 
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -120,7 +122,7 @@ fun HomeScreen(
     }
 
     // null represents the "Custom baseUrl" option
-    val sdUIVersions = listOf<String?>("0.15.0","0.14.0", "0.13.0", "0.12.0", "0.11.0", null)
+    val sdUIVersions = listOf<String?>("0.17.0","0.16.0","0.15.0","0.14.0", "0.13.0", "0.12.0", "0.11.0", null)
 
     var sdUIVersion by rememberSaveable {
         mutableStateOf<String?>(sdUIVersions.first())
@@ -132,7 +134,7 @@ fun HomeScreen(
     }
 
     var customBaseUrl by rememberSaveable {
-        mutableStateOf("http://192.168.1.6:5001")
+        mutableStateOf("http://192.168.1.5:5001")
     }
 
     val baseUrl by remember(sdUIVersion, customBaseUrl) {
@@ -168,8 +170,8 @@ fun HomeScreen(
         mutableStateOf(TypeStartingEntryPoint.StartingSetupAKit)
     }
 
-    var shouldCreateDefaultRoomForNewZone by remember {
-        mutableStateOf(false)
+    val topologySwitches = rememberSaveable(saver = TopologySwitchState.Saver) {
+        TopologySwitchState()
     }
 
     var selectedEntityType by rememberSaveable {
@@ -264,7 +266,8 @@ fun HomeScreen(
             onPresentTemplate(
                 clientID,
                 selectedEntryPoint,
-                shouldCreateDefaultRoomForNewZone,
+                topologySwitches.shouldCreateDefaultRoomForNewZone,
+                topologySwitches.shouldCreateDefaultZone,
                 appearance,
                 baseUrl,
                 customRelativePath,
@@ -605,13 +608,24 @@ fun HomeScreen(
 
         Spacer(modifier = Modifier.height(24.dp))
         Text(
+            "Create the default zone",
+            style = MaterialTheme.typography.body1.copy(color = MaterialTheme.colors.onBackground)
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        Switch(checked = topologySwitches.shouldCreateDefaultZone, onCheckedChange = {
+            topologySwitches.setCreateDefaultZone(it)
+        })
+
+        Spacer(modifier = Modifier.height(24.dp))
+        Text(
             "Create the default room for new zone",
             style = MaterialTheme.typography.body1.copy(color = MaterialTheme.colors.onBackground)
         )
         Spacer(modifier = Modifier.height(4.dp))
-        Switch(checked = shouldCreateDefaultRoomForNewZone, onCheckedChange = {
-            shouldCreateDefaultRoomForNewZone = it
-        })
+        Switch(
+            checked = topologySwitches.shouldCreateDefaultRoomForNewZone,
+            onCheckedChange = topologySwitches::setCreateDefaultRoom,
+        )
 
         Spacer(modifier = Modifier.height(48.dp))
         Button(modifier = Modifier.fillMaxWidth(), onClick = {

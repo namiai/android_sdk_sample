@@ -12,6 +12,20 @@ Internally, this module is used by the Nami team to test local Android SDK chang
 
 *Note:* The demo app depends on the local SDK modules or snapshot builds depending on your configuration. 
 
+## Demo topology settings
+
+The home screen includes **Create the default zone**, disabled by default. Turn
+it on to create the first zone implicitly for an empty place. The demo passes
+`topologyZonesSupported = !shouldCreateDefaultZone` when launching the SDK, so
+leaving the switch off keeps zone support enabled. **Create the default room for
+new zone** independently controls `topologyRoomsSupported` inversely. Both the
+current `shared-sample` home and the legacy `demo-shared` home expose the two
+independent switches; `demo-shared` is excluded from the current demo Gradle
+settings.
+
+Manual UI check: exercise all four switch combinations and confirm changing one
+switch does not change or disable the other.
+
 ---
 
 ## Integration Guide: Using the SDK in Consumer Code

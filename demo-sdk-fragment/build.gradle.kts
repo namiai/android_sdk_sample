@@ -58,9 +58,6 @@ dependencies {
     implementation(libs.androidx.datastore)
 
 
-//    implementation(libs.nami.sdk.ui)
-
-
     // libraries for camera preview scan qr code
     // if you custom NamiQRScanView, you do not need to add these libraries
     implementation(libs.bundles.androidCameraLibs)

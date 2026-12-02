@@ -45,8 +45,9 @@ data class CustomEntryPoint(val sdkConfig: SdkConfig, val relativePath: String) 
 
 }
 
+/** Hosts demo screens and launches the SDK using the selected home settings. */
 @Composable
-fun MainNavHost(navController: NavHostController) {
+fun MainNavHost(navController: NavHostController): Unit {
     val startDestination = "main_screen"
     val context = LocalContext.current.applicationContext
 
@@ -74,7 +75,7 @@ fun MainNavHost(navController: NavHostController) {
         }
 
         composable("home_screen") {
-            HomeScreen(onPresentTemplate = { clientID, typeEntryPoint, shouldCreateDefaultRoomForNewZone, appearance, baseUrl, customRelativePath, language, countryCode, entityId ->
+            HomeScreen(onPresentTemplate = { clientID, typeEntryPoint, shouldCreateDefaultRoomForNewZone, shouldCreateDefaultZone, appearance, baseUrl, customRelativePath, language, countryCode, entityId ->
                 val currentState = mutableMapOf<String, String>()
                 currentState["should_show_pairing_success"] = "0"
                 NamiLog.e(tag = "sdkui", message = "MainNavHost start presenting template")
@@ -85,6 +86,7 @@ fun MainNavHost(navController: NavHostController) {
                     clientID = clientID.ifEmpty { "client_001" },
                     language = language,
                     appearance = appearance,
+                    topologyZonesSupported = !shouldCreateDefaultZone,
                     topologyRoomsSupported = !shouldCreateDefaultRoomForNewZone,
                     applyImePadding = true,
                     applyStatusBarPadding = true

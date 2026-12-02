@@ -3,9 +3,6 @@ package ai.nami.shared_sample
 
 import ai.nami.sdk.publicApisImpl.NamiApiModule
 import ai.nami.sdk_ui_extensions.NamiSDUISDK
-import ai.nami.sdk_ui_extensions.config.NamiAppearance
-import ai.nami.sdk_ui_extensions.config.NamiMeasureSystem
-import ai.nami.sdk_ui_extensions.config.SdkConfig
 import ai.nami.sdk_ui_extensions.entry_point.NamiSdkUiExtensionsEntryPoint
 import ai.nami.sdk_ui_extensions.entry_point.withEntityID
 import ai.nami.sdk_ui_extensions.models.NamiSdkUiExtensionsInput
@@ -48,7 +45,8 @@ data class NamiSdkKey(
     val language: String,
     val countryCode: String,
     val entityId: String?,
-    val placeId: Int?
+    val placeId: Int?,
+    val shouldCreateDefaultZone: Boolean = false,
 ) : MainNavKey
 
 @Serializable
@@ -76,8 +74,9 @@ object AppModuleDI {
     }
 }
 
+/** Displays the Navigation 3 host and launches the SDK with the saved demo settings. */
 @Composable
-fun MainNavDisplay(modifier: Modifier = Modifier) {
+fun MainNavDisplay(modifier: Modifier = Modifier): Unit {
     val context = LocalContext.current.applicationContext
 
     val namiLocalStorage = remember(context) {
@@ -122,7 +121,7 @@ fun MainNavDisplay(modifier: Modifier = Modifier) {
 
                 HomeScreen(
                     onPresentTemplate = { clientID, typeEntryPoint, shouldCreateDefaultRoomForNewZone,
-                                          appearance, baseUrl, customRelativePath, language,
+                                          shouldCreateDefaultZone, appearance, baseUrl, customRelativePath, language,
                                           countryCode, entityId, placeId ->
                         backStack.add(
                             NamiSdkKey(
@@ -135,7 +134,8 @@ fun MainNavDisplay(modifier: Modifier = Modifier) {
                                 language = language,
                                 countryCode = countryCode,
                                 entityId = entityId,
-                                placeId = placeId
+                                placeId = placeId,
+                                shouldCreateDefaultZone = shouldCreateDefaultZone,
                             )
                         )
                     },
@@ -150,19 +150,8 @@ fun MainNavDisplay(modifier: Modifier = Modifier) {
             entry<NamiSdkKey> { key ->
 
                 val typeEntryPoint = TypeStartingEntryPoint.valueOf(key.typeEntryPoint)
-                val appearance = NamiAppearance.valueOf(key.appearance)
 
-                val sdkConfig = SdkConfig(
-                    baseUrl = key.baseUrl,
-                    countryCode = key.countryCode,
-                    measureSystem = NamiMeasureSystem.METRIC,
-                    clientID = key.clientID.ifEmpty { "client_001" },
-                    language = key.language,
-                    appearance = appearance,
-                    topologyRoomsSupported = !key.shouldCreateDefaultRoomForNewZone,
-                    applyImePadding = true,
-                    applyStatusBarPadding = true,
-                )
+                val sdkConfig = key.toSdkConfig()
 
                 val entryPoint = when (typeEntryPoint) {
                     TypeStartingEntryPoint.SettingsPin -> NamiSdkUiExtensionsEntryPoint().settingsPinsUrl

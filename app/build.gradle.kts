@@ -95,8 +95,6 @@ dependencies {
 
 
     // dependencies for Nami SDK
-//    implementation(libs.nami.sdk.ui)
-
     // if you do not publish your app to Amazon store, do not need to add this
     implementation(files("libs/A3LLocation-1.0.0.aar"))
 
